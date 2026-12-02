@@ -1,6 +1,6 @@
 # Looker KPI Summary Card
 
-![Version](https://img.shields.io/badge/version-1.2.1-059669) ![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E) ![Dependencies](https://img.shields.io/badge/dependencies-0-059669)
+![Version](https://img.shields.io/badge/version-1.2.2-059669) ![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E) ![Dependencies](https://img.shields.io/badge/dependencies-0-059669)
 
 Card de indicadores personalizável para dashboards do Looker. Exibe uma métrica principal e até duas métricas secundárias com participação percentual, descrições e ícones configuráveis. O mesmo componente pode ser reutilizado para volumes, conversões, taxas e outros indicadores, sem alterar o código-fonte.
 
@@ -103,14 +103,14 @@ npm test
 git add .
 git commit -m "release: KPI summary card"
 git push origin main
-git tag -a v1.2.1 -m "Release v1.2.1"
-git push origin v1.2.1
+git tag -a v1.2.2 -m "Release v1.2.2"
+git push origin v1.2.2
 ```
 
 URL de distribuição (substitua os placeholders):
 
 ```text
-https://cdn.jsdelivr.net/gh/OWNER/REPOSITORY@v1.2.1/dist/bundle.js
+https://cdn.jsdelivr.net/gh/OWNER/REPOSITORY@v1.2.2/dist/bundle.js
 ```
 
 Se a tag já existir, utilize uma versão inédita. Para rollback, restaure a URL anterior homologada. Não publique credenciais, dados internos ou código sem autorização.
@@ -181,3 +181,7 @@ Publique `dist/bundle.js` com a tag `v1.2.1`. Preserve o registro administrativo
 ## Editor stability hotfix
 
 The editor uses four fixed sections: Geral, Dados, Aparência and Cores. Dynamic registration changes field choices and visibility, not section membership or order. Select the card model in Geral and configure the main metric and footer or breakdown in Dados. Existing configuration keys and visualization ID are retained. Looker instance validation remains required.
+
+## v1.2.2 — Clearer editor labels
+
+User-facing labels and dropdown captions were clarified. All internal option keys, values, defaults, sections and rendering logic remain unchanged. Complementary indicators require additional measures in the query; selecting a quantity does not create metrics.
