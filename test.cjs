@@ -18,3 +18,5 @@ for(const [mode,expected] of Object.entries({first:10,last:5,sum:15,avg:7.5,min:
 assert.equal(resolveRow([{'m.a':{value:null}},{'m.a':{value:null}}],{},fields,'sum')['m.a'].value,null);
 assert.equal(footerResult({value:10},{value:0},'relative'),null);
 console.log('Editor contextual, agregações e proteção de denominadores: OK (18 verificações)');
+
+for(const mode of ['summary','breakdown','footer_metric']){const o=editorOptions({...defaults,layout_mode:mode},choices);for(const k of Object.keys(options)){assert.equal(o[k].section,options[k].section);assert.equal(o[k].order,options[k].order);}assert.equal(o.layout_mode.hidden,false);assert.equal(o.main_field.hidden,false);assert.equal(new Set(Object.values(o).map(x=>x.section)).size,4);}console.log('Seções estáveis e controles essenciais: OK');

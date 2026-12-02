@@ -1,4 +1,4 @@
-/* KPI Summary Card v1.2.0 | Looker Visualization API 2.0 | no dependencies */
+/* KPI Summary Card v1.2.1 | Looker Visualization API 2.0 | no dependencies */
 (function () {
   'use strict';
   const palettes = { emerald:['#059669','#10b981','#34d399'], ocean:['#2563eb','#0ea5e9','#38bdf8'], purple:['#7c3aed','#a78bfa','#c4b5fd'], sunset:['#ea580c','#f59e0b','#fbbf24'], mono:['#475569','#64748b','#94a3b8'] };
@@ -59,40 +59,46 @@
     vertical_align:select('Distribuição vertical','Geral','auto',[{'Original':'auto'},{'Superior':'top'},{'Centralizada':'center'},{'Distribuída':'distributed'}]),
     advanced:flag('Exibir configurações avançadas','Geral',false)
   });
+  // Keep section membership and order stable across all registerOptions calls.
+  const groups = {Geral:[],Dados:[],Aparência:[],Cores:[]};
+  const put=(sec,keys)=>keys.forEach(k=>{if(options[k]&&!Object.values(groups).some(a=>a.includes(k)))groups[sec].push(k);});
+  put('Geral',['layout_mode','card_title','card_subtitle','header_icon','icon_position','show_icon','show_header','density','vertical_align','advanced','show_footer','footer_text']);
+  put('Dados',['main_field','format','decimals','row_mode','show_breakdown','max_rows','show_description','show_percentage','percentage_decimals']);
+  for(let i=1;i<=2;i++)put('Dados',['metric_','label_','description_','format_','icon_','highlight_','percent_mode_','percent_field_'].map(k=>k+i));
+  put('Dados',['footer_visible','footer_count','footer_align','footer_direction','footer_size']);
+  for(let i=1;i<=2;i++)put('Dados',['field','calculation','reference','context','format','decimals','status','favor','badge','arrow','sign'].map(k=>'footer_'+i+'_'+k));
+  put('Aparência',['value_size','title_size','secondary_size','description_size','font_family','font_weight','alignment','uppercase_title','padding','gap','border_radius','show_border','show_dividers','show_shadow','responsive','locale','prefix','suffix']);
+  put('Cores',Object.keys(options).filter(k=>options[k].section==='Cores'||k.startsWith('row_color_')));
+  put('Aparência',Object.keys(options));
+  for(const [sec,keys] of Object.entries(groups))keys.forEach((k,i)=>{options[k].section=sec;options[k].order=i;});
+  for(let i=1;i<=2;i++){
+    for(const k of ['metric_','label_','description_','format_','icon_','highlight_','percent_mode_','percent_field_'])options[k+i].label='Detalhe '+i+' — '+options[k+i].label.replace(/ \d$/,'');
+    for(const k of ['field','calculation','reference','context','format','decimals','status','favor','badge','arrow','sign'])options['footer_'+i+'_'+k].label='Rodapé '+i+' — '+options['footer_'+i+'_'+k].label;
+  }
+  options.layout_mode.label='Modelo do card';options.main_field.label='Indicador principal';
   function editorOptions(c,choices){
-    const out={}; const add=(k,section,title,values)=>{const o=options[k];out[k]={...o,hidden:false,section,label:title||o.label,order:Object.keys(out).length,...(values?{values}: {})};};
-    const group=(keys,sec)=>keys.forEach(k=>add(k,sec));
-    group(['layout_mode','card_title','card_subtitle','header_icon','icon_position','show_icon','show_header','density','vertical_align','advanced'],'Geral');
-    add('main_field','Métricas','Indicador principal',[{'Automático (primeiro)':''},...choices]);
-    group(['format','decimals','row_mode'],'Métricas');
-    if(c.layout_mode==='breakdown'){
-      group(['show_breakdown','max_rows','show_description','show_percentage','percentage_decimals'],'Detalhamento');
-      if(c.show_breakdown)for(let i=1;i<=Number(c.max_rows);i++){
-        const sec='Detalhe '+i;
-        add('metric_'+i,sec,'Campo',[{'Automático':''},{'Ocultar':'__hide__'},...choices]);
-        group(['label_'+i,'description_'+i,'format_'+i,'icon_'+i,'highlight_'+i,'percent_mode_'+i],sec);if(c.advanced)add('row_color_'+i,sec,'Cor do ícone');
-        if(['ratio','fraction','percent'].includes(c['percent_mode_'+i]))add('percent_field_'+i,sec,'Campo de referência',[{'Nenhum':''},...choices]);
-      }
+    const out={};for(const [k,o] of Object.entries(options))out[k]={...o,hidden:false};
+    const hide=(k,v)=>{out[k].hidden=Boolean(v);};
+    const values=(k,v)=>{out[k].values=v;};
+    values('main_field',[{'Automático (primeiro)':''},...choices]);
+    const breakdown=c.layout_mode==='breakdown',footer=c.layout_mode==='footer_metric';
+    for(const k of ['show_breakdown','max_rows','show_description','show_percentage','percentage_decimals'])hide(k,!breakdown);
+    hide('show_footer',footer);hide('footer_text',footer||!c.show_footer);
+    for(let i=1;i<=2;i++){
+      const inactive=!breakdown||!c.show_breakdown||i>Number(c.max_rows);
+      for(const k of ['metric_','label_','description_','format_','icon_','highlight_','percent_mode_','percent_field_'])hide(k+i,inactive);
+      hide('row_color_'+i,inactive||!c.advanced);
+      hide('percent_field_'+i,inactive||!['ratio','fraction','percent'].includes(c['percent_mode_'+i]));
+      values('metric_'+i,[{'Automático':''},{'Ocultar':'__hide__'},...choices]);values('percent_field_'+i,[{'Nenhum':''},...choices]);
+      const k='footer_'+i+'_',off=!footer||!c.footer_visible||i>Number(c.footer_count);
+      for(const x of ['field','calculation','reference','context','format','decimals','status','favor','badge','arrow','sign'])hide(k+x,off);
+      hide(k+'reference',off||c[k+'calculation']==='direct');hide(k+'favor',off||c[k+'status']!=='auto');
+      values(k+'field',[{'Indicador principal':''},...choices]);values(k+'reference',[{'Nenhuma':''},...choices]);
     }
-    if(c.layout_mode==='footer_metric'){
-      group(['footer_visible','footer_count','footer_align','footer_direction','footer_size'],'Rodapé');
-      if(c.footer_visible)for(let i=1;i<=Number(c.footer_count);i++){
-        const k='footer_'+i+'_',sec='Rodapé '+i;
-        add(k+'field',sec,'Campo',[{'Indicador principal':''},...choices]);
-        add(k+'calculation',sec,'Tipo de cálculo');
-        if(c[k+'calculation']!=='direct')add(k+'reference',sec,'Campo de referência',[{'Nenhum':''},...choices]);
-        group(['context','format','decimals','status','badge','arrow','sign'].map(x=>k+x),sec);
-        if(c[k+'status']==='auto')add(k+'favor',sec,'Direção favorável');
-      }
-    }else{group(['show_footer','footer_text'],'Geral');}
-    group(['palette_name','value_size','title_size','title_color','value_color','background_color'],'Aparência');
-    if(c.palette_name==='custom')add('palette','Aparência');
-    if(c.advanced)for(const k of Object.keys(options))if(!out[k]&&!/^(metric_|percent_field_|percent_mode_|label_|description_[12]|icon_[12]|format_[12]|highlight_|footer_[12]_)/.test(k)){
-      if(k.startsWith('footer_')&&c.layout_mode!=='footer_metric')continue;
-      add(k,options[k].section==='Cores'?'Cores avançadas':'Avançado');
-    }
-    // Keep inactive options registered but hidden, preserving saved configuration keys.
-    for(const k of Object.keys(options))if(!out[k])out[k]={...options[k],hidden:true};
+    for(const k of ['footer_visible','footer_count','footer_align','footer_direction','footer_size'])hide(k,!footer);
+    for(const k of groups.Aparência)if(!['value_size','title_size'].includes(k))hide(k,!c.advanced);
+    for(const k of ['footer_positive','footer_positive_bg','footer_negative','footer_negative_bg','footer_neutral','footer_neutral_bg'])hide(k,!footer||!c.advanced);
+    hide('palette',c.palette_name!=='custom');
     return out;
   }
   function resolveRow(data,qr,metrics,mode){
@@ -103,7 +109,7 @@
       if(!Object.keys(row).length)throw new Error('O Looker não retornou totais compatíveis para estas métricas.');return row;
     }
     if(data.length===1||mode==='first')return data[0];if(mode==='last')return data[data.length-1];
-    if(mode==='strict')throw new Error('Várias linhas: remova dimensões ou selecione Total do Looker em Métricas.');
+    if(mode==='strict')throw new Error('Várias linhas: remova dimensões ou selecione Total do Looker em Dados.');
     if(!['sum','avg','min','max'].includes(mode))throw new Error('Modo de agregação inválido.');
     const row={};for(const f of metrics){const v=data.map(r=>numeric(raw(r[f.name]))).filter(x=>x!==null);let n=null;if(v.length){const sum=v.reduce((a,b)=>a+b,0);n=mode==='sum'?sum:mode==='avg'?sum/v.length:mode==='min'?Math.min(...v):Math.max(...v);}row[f.name]={value:n};}return row;
   }

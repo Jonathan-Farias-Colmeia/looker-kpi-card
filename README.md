@@ -1,6 +1,6 @@
 # Looker KPI Summary Card
 
-![Version](https://img.shields.io/badge/version-1.2.0-059669) ![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E) ![Dependencies](https://img.shields.io/badge/dependencies-0-059669)
+![Version](https://img.shields.io/badge/version-1.2.1-059669) ![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E) ![Dependencies](https://img.shields.io/badge/dependencies-0-059669)
 
 Card de indicadores personalizável para dashboards do Looker. Exibe uma métrica principal e até duas métricas secundárias com participação percentual, descrições e ícones configuráveis. O mesmo componente pode ser reutilizado para volumes, conversões, taxas e outros indicadores, sem alterar o código-fonte.
 
@@ -103,14 +103,14 @@ npm test
 git add .
 git commit -m "release: KPI summary card"
 git push origin main
-git tag -a v1.2.0 -m "Release v1.2.0"
-git push origin v1.2.0
+git tag -a v1.2.1 -m "Release v1.2.1"
+git push origin v1.2.1
 ```
 
 URL de distribuição (substitua os placeholders):
 
 ```text
-https://cdn.jsdelivr.net/gh/OWNER/REPOSITORY@v1.2.0/dist/bundle.js
+https://cdn.jsdelivr.net/gh/OWNER/REPOSITORY@v1.2.1/dist/bundle.js
 ```
 
 Se a tag já existir, utilize uma versão inédita. Para rollback, restaure a URL anterior homologada. Não publique credenciais, dados internos ou código sem autorização.
@@ -146,7 +146,7 @@ Se a tag já existir, utilize uma versão inédita. Para rollback, restaure a UR
 - [Looker Custom Visualization API](https://github.com/looker/custom_visualizations_v2)
 - [jsDelivr](https://www.jsdelivr.com/)
 
-## v1.2.0 — Compact footer metrics
+## v1.2.1 — Compact footer metrics
 
 No editor, selecione Layout → Modo de exibição → Métrica no rodapé. O modo Detalhamento permanece padrão para preservar cards existentes. O modo Indicador único não exibe detalhamentos.
 
@@ -161,7 +161,7 @@ No editor, selecione Layout → Modo de exibição → Métrica no rodapé. O mo
 - O período anterior precisa ser calculado no Explore/LookML; o componente não consulta períodos adicionais.
 - O identificador legado de registro é mantido para compatibilidade. A aparência e os exemplos não dependem de uma organização específica.
 
-## v1.2.0 — Editor contextual
+## v1.2.1 — Editor contextual
 
 - **Geral:** escolha o modelo antes de configurar as métricas. Densidade e alinhamento vertical podem ser ajustados aqui.
 - **Métricas:** escolha o indicador principal, formato e tratamento de múltiplas linhas.
@@ -176,4 +176,8 @@ O padrão continua exigindo uma única linha. Selecione `Total do Looker` e habi
 
 ### Atualização
 
-Publique `dist/bundle.js` com a tag `v1.2.0`. Preserve o registro administrativo existente e altere apenas Main. O ID legado é mantido exclusivamente para compatibilidade. Para rollback, retorne à URL da versão anterior. Os testes Node verificam registro, opções condicionais, agregações e cálculos; não substituem a homologação no Looker.
+Publique `dist/bundle.js` com a tag `v1.2.1`. Preserve o registro administrativo existente e altere apenas Main. O ID legado é mantido exclusivamente para compatibilidade. Para rollback, retorne à URL da versão anterior. Os testes Node verificam registro, opções condicionais, agregações e cálculos; não substituem a homologação no Looker.
+
+## Editor stability hotfix
+
+The editor uses four fixed sections: Geral, Dados, Aparência and Cores. Dynamic registration changes field choices and visibility, not section membership or order. Select the card model in Geral and configure the main metric and footer or breakdown in Dados. Existing configuration keys and visualization ID are retained. Looker instance validation remains required.

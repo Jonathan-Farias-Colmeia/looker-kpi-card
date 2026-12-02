@@ -1,1 +1,1 @@
-{"name":"looker-kpi-summary-card","version":"1.2.0","private":true,"scripts":{"build":"node build.cjs","test":"node --check index.js && node --check dist/bundle.js && node test.cjs"}}
+{"name":"looker-kpi-summary-card","version":"1.2.1","private":true,"scripts":{"build":"node build.cjs","test":"node --check index.js && node --check dist/bundle.js && node test.cjs"}}
