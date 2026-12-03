@@ -3,7 +3,7 @@ for(const key of ['layout_mode','footer_count','footer_1_field','footer_2_refere
 assert.equal(vis.options.layout_mode.default,'breakdown');
 assert.equal(vis.options.footer_1_calculation.default,'direct');
 console.log('Novos controles e defaults compatíveis: OK');
-const vm=require('node:vm'),fs=require('node:fs');const ctx={looker:global.looker};vm.runInNewContext(fs.readFileSync('index.js','utf8').replace(/\}\)\(\);\s*$/, 'globalThis.helpers={editorOptions,resolveRow,footerResult,options};})();'),ctx);const {editorOptions,resolveRow,footerResult,options}=ctx.helpers;const defaults=Object.fromEntries(Object.entries(options).map(([k,v])=>[k,v.default]));const choices=[{'Conversas':'m.a'},{'Interações':'m.b'}];const rows=[{'m.a':{value:10},'m.b':{value:20}},{'m.a':{value:5},'m.b':{value:30}}], fields=[{name:'m.a'},{name:'m.b'}];
+const vm=require('node:vm'),fs=require('node:fs');const ctx={looker:global.looker};vm.runInNewContext(fs.readFileSync('index.js','utf8').replace(/\}\)\(\);\s*$/, 'globalThis.helpers={editorOptions,resolveRow,footerResult,options,positionFor};})();'),ctx);const {editorOptions,resolveRow,footerResult,options}=ctx.helpers;const defaults=Object.fromEntries(Object.entries(options).map(([k,v])=>[k,v.default]));const choices=[{'Conversas':'m.a'},{'Interações':'m.b'}];const rows=[{'m.a':{value:10},'m.b':{value:20}},{'m.a':{value:5},'m.b':{value:30}}], fields=[{name:'m.a'},{name:'m.b'}];
 assert.equal(editorOptions({...defaults,layout_mode:'summary'},choices).footer_1_field.hidden,true);
 assert.equal(editorOptions({...defaults,layout_mode:'footer_metric'},choices).metric_1.hidden,true);
 assert.equal(editorOptions({...defaults,layout_mode:'footer_metric'},choices).footer_2_field.hidden,true);
@@ -19,4 +19,8 @@ assert.equal(resolveRow([{'m.a':{value:null}},{'m.a':{value:null}}],{},fields,'s
 assert.equal(footerResult({value:10},{value:0},'relative'),null);
 console.log('Editor contextual, agregações e proteção de denominadores: OK (18 verificações)');
 
-for(const mode of ['summary','breakdown','footer_metric']){const o=editorOptions({...defaults,layout_mode:mode},choices);for(const k of Object.keys(options)){assert.equal(o[k].section,options[k].section);assert.equal(o[k].order,options[k].order);}assert.equal(o.layout_mode.hidden,false);assert.equal(o.main_field.hidden,false);assert.equal(new Set(Object.values(o).map(x=>x.section)).size,4);}console.log('Seções estáveis e controles essenciais: OK');
+for(const mode of ['summary','breakdown','footer_metric']){const o=editorOptions({...defaults,layout_mode:mode},choices);for(const k of Object.keys(options)){assert.equal(o[k].section,options[k].section);assert.equal(o[k].order,options[k].order);}assert.equal(o.layout_mode.hidden,false);assert.equal(o.main_field.hidden,false);assert.equal(new Set(Object.values(o).map(x=>x.section)).size,5);}console.log('Seções estáveis e controles essenciais: OK');
+
+for(const mode of ["breakdown","footer_metric"]){const o=editorOptions({...defaults,layout_mode:mode},choices);assert.equal(o.value_size.section,"Tipografia");assert.equal(o.secondary_position.hidden,mode!=="breakdown");assert.equal(o.footer_position.hidden,mode!=="footer_metric");}
+for(const pos of ["top","bottom","left","right"]){assert.equal(ctx.helpers.positionFor({metric_1_position:"inherit",secondary_position:pos},"metric_1_position","secondary_position"),pos);assert.equal(ctx.helpers.positionFor({metric_1_position:pos,secondary_position:"bottom"},"metric_1_position","secondary_position"),pos);}
+console.log("Tipografia e posicionamento independente: OK");
